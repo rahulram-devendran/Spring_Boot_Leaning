@@ -26,5 +26,9 @@ public class Book {
     joinColumns = @JoinColumn(name = "book_Id"),
     inverseJoinColumns = @JoinColumn(name = "author_id"))
 
-    private Set<Author> authors = new HashSet<>();;
+    private Set<Author> authors = new HashSet<>();
+
+    @ManyToOne
+    @JoinColumn(name = "pub_id")
+    private Publisher publisher;
 }
