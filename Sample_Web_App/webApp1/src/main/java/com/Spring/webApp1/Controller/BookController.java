@@ -1,0 +1,21 @@
+package com.Spring.webApp1.Controller;
+
+import com.Spring.webApp1.Service.BookService;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.RequestMapping;
+
+@Controller
+public class BookController {
+    private final BookService bookService;
+
+    public BookController(BookService bookService) {
+        this.bookService = bookService;
+    }
+
+    @RequestMapping("/books")
+    public String bookList(Model model){
+        model.addAttribute("books",bookService.findAllBooks());
+        return "books";
+    }
+}
