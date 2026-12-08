@@ -1,8 +1,10 @@
 package com.Spring.DependencyInj.Service;
 
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 
-@Service
+@Profile("EN")
+@Service("Greeting")
 public class GreetingServiceImpl implements GreetingService{
     @Override
     public String sayHello() {
