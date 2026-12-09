@@ -1,0 +1,6 @@
+spring:
+  application:
+    name: employeeMgmt
+
+  profiles:
+    active: dev
