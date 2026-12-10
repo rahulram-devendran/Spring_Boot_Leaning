@@ -1,6 +1,8 @@
 package com.springBoot.employeemanagement.Controller;
 
+import com.springBoot.employeemanagement.DTO.EmployeeRequest;
 import com.springBoot.employeemanagement.DTO.EmployeeResponse;
+import com.springBoot.employeemanagement.Entity.Employee;
 import com.springBoot.employeemanagement.Service.EmployeeService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -20,10 +22,12 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.is;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.mockito.BDDMockito.then;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -100,25 +104,88 @@ class EmployeeControllerTest {
     }
 
     @Test
-    void testCreateNewEmployee(){
-        //ObjectMapper objectMapper = new ObjectMapper();
+    void testCreateNewEmployee() throws Exception {
+
+        EmployeeRequest request = new EmployeeRequest(
+                "Arun",
+                "Kumar",
+                "arun.kumar@gmail.com",
+                "Finance",
+                "Financial Analyst",
+                new BigDecimal("45000.00"),
+                LocalDate.of(2024, 8, 15),
+                true
+        );
+
 
         EmployeeResponse response = new EmployeeResponse(
                 1L,
-                "Rahul",
-                "Devendran",
-                "rahul@gmail.com",
-                "IT",
-                "Software Engineer",
-                new BigDecimal("35000.00"),
-                LocalDate.of(2025, 2, 1),
+                "Arun",
+                "Kumar",
+                "arun.kumar@gmail.com",
+                "Finance",
+                "Financial Analyst",
+                new BigDecimal("45000.00"),
+                LocalDate.of(2024, 8, 15),
                 true,
                 LocalDateTime.now(),
                 LocalDateTime.now()
         );
 
-        System.out.println(objectMapper.writerWithDefaultPrettyPrinter()
-                .writeValueAsString(response));
+        given(employeeService.createEmployee(any(EmployeeRequest.class)))
+                .willReturn(response);
 
+
+
+        mockMvc.perform(post("/api/employee")
+                .accept(MediaType.APPLICATION_JSON)
+                .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id",is(response.id().intValue())))
+                .andDo(print());
     }
+
+    @Test
+    void testUpdateEmployee() throws Exception {
+        EmployeeRequest request = new EmployeeRequest(
+                "Arun",
+                "Kumar",
+                "arun.kumar@gmail.com",
+                "Finance",
+                "Financial Analyst",
+                new BigDecimal("45000.00"),
+                LocalDate.of(2024, 8, 15),
+                true
+        );
+
+        EmployeeResponse response = new EmployeeResponse(
+                1L,
+                "Arun",
+                "Kumar",
+                "arun.kumar@gmail.com",
+                "Finance",
+                "Financial Analyst",
+                new BigDecimal("45000.00"),
+                LocalDate.of(2024, 8, 15),
+                true,
+                LocalDateTime.now(),
+                LocalDateTime.now()
+        );
+
+        given(employeeService.updateEmployee(response.id(),request))
+                .willReturn(response);
+
+        mockMvc.perform(put("/api/employee/{id}",response.id())
+                .contentType(MediaType.APPLICATION_JSON)
+                .accept(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id",is(response.id().intValue())))
+                .andDo(print());
+
+        then(employeeService).should()
+                .updateEmployee(any(Long.class),any(EmployeeRequest.class));
+    }
+
 }
