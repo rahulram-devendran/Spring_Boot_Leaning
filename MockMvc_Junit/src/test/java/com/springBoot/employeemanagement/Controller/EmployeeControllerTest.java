@@ -13,6 +13,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import tools.jackson.databind.ObjectMapper;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -31,6 +32,9 @@ class EmployeeControllerTest {
 
     @Autowired
     MockMvc mockMvc;
+
+    @Autowired
+    ObjectMapper objectMapper;
 
     @MockitoBean
     EmployeeService employeeService;
@@ -92,6 +96,29 @@ class EmployeeControllerTest {
                 .andExpect(content().contentType(MediaType.APPLICATION_JSON))
                 .andExpect(jsonPath("$.content[*].firstName", is(response.firstName())))
                 .andDo(print());
+
+    }
+
+    @Test
+    void testCreateNewEmployee(){
+        //ObjectMapper objectMapper = new ObjectMapper();
+
+        EmployeeResponse response = new EmployeeResponse(
+                1L,
+                "Rahul",
+                "Devendran",
+                "rahul@gmail.com",
+                "IT",
+                "Software Engineer",
+                new BigDecimal("35000.00"),
+                LocalDate.of(2025, 2, 1),
+                true,
+                LocalDateTime.now(),
+                LocalDateTime.now()
+        );
+
+        System.out.println(objectMapper.writerWithDefaultPrettyPrinter()
+                .writeValueAsString(response));
 
     }
 }
