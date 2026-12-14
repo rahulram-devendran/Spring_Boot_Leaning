@@ -98,7 +98,7 @@ class EmployeeControllerTest {
         mockMvc.perform(get("/api/employee")
                         .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-                .andExpect(jsonPath("$.content[*].firstName", is(response.firstName())))
+                .andExpect(jsonPath("$.content[0].firstName", is(response.firstName())))
                 .andDo(print());
 
     }
@@ -188,4 +188,19 @@ class EmployeeControllerTest {
                 .updateEmployee(any(Long.class),any(EmployeeRequest.class));
     }
 
+    @Test
+    void testDeleteEmployee() throws Exception {
+        Long id = 1L;
+
+        given(employeeService.deleteEmployee(id)).willReturn("Employee Arun Kumar [id:1] deleted");
+
+        mockMvc.perform(delete("/api/employee/{id}",id))
+                .andExpect(status().isOk())
+                .andExpect(content().string(
+                        "Employee Arun Kumar [id:1] deleted"
+                ))
+                .andDo(print());
+
+        then(employeeService).should().deleteEmployee(id);
+    }
 }
