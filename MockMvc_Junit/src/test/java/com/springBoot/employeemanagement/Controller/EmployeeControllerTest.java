@@ -3,9 +3,15 @@ package com.springBoot.employeemanagement.Controller;
 import com.springBoot.employeemanagement.DTO.EmployeeRequest;
 import com.springBoot.employeemanagement.DTO.EmployeeResponse;
 import com.springBoot.employeemanagement.Entity.Employee;
+import com.springBoot.employeemanagement.Exception.EmployeeNotFoundException;
 import com.springBoot.employeemanagement.Service.EmployeeService;
+import com.sun.jdi.event.ExceptionEvent;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
+import org.mockito.Captor;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.data.domain.Page;
@@ -30,6 +36,7 @@ import static org.mockito.BDDMockito.then;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.assertj.core.api.Assertions.*;
 
 @WebMvcTest(EmployeeController.class)
 class EmployeeControllerTest {
@@ -192,7 +199,10 @@ class EmployeeControllerTest {
     void testDeleteEmployee() throws Exception {
         Long id = 1L;
 
-        given(employeeService.deleteEmployee(id)).willReturn("Employee Arun Kumar [id:1] deleted");
+        given(employeeService.deleteEmployee(id))
+                .willReturn("Employee Arun Kumar [id:1] deleted");
+
+        ArgumentCaptor<Long> captor = ArgumentCaptor.forClass(Long.class);
 
         mockMvc.perform(delete("/api/employee/{id}",id))
                 .andExpect(status().isOk())
@@ -201,6 +211,19 @@ class EmployeeControllerTest {
                 ))
                 .andDo(print());
 
-        then(employeeService).should().deleteEmployee(id);
+        then(employeeService).should().deleteEmployee(captor.capture());
+
+        assertThat(captor.getValue()).isEqualTo(1L);
+    }
+
+    @Test
+    void testGetEmployeeNotFound() throws Exception {
+
+        given(employeeService.getEmployeeById(any(Long.class)))
+                .willThrow(EmployeeNotFoundException.class);
+
+        mockMvc.perform(get("/api/employee/{id}",1L))
+                .andExpect(status().isNotFound())
+                .andDo(print());
     }
 }
