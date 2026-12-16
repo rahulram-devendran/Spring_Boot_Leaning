@@ -23,18 +23,19 @@ import static org.junit.jupiter.api.Assertions.*;
 public class PostGreContainerTest {
 
     @Container
+    @ServiceConnection
     static PostgreSQLContainer postgres =
             new PostgreSQLContainer("postgres:17-alpine");
 
-    @DynamicPropertySource
-    static void postgreContainerSetup(DynamicPropertyRegistry registry){
-                registry.add("spring.datasource.url",
-                        postgres::getJdbcUrl);
-                registry.add("spring.datasource.username",
-                        postgres::getUsername);
-                registry.add("spring.datasource.password",
-                        postgres::getPassword);
-    }
+//    @DynamicPropertySource
+//    static void postgreContainerSetup(DynamicPropertyRegistry registry){
+//                registry.add("spring.datasource.url",
+//                        postgres::getJdbcUrl);
+//                registry.add("spring.datasource.username",
+//                        postgres::getUsername);
+//                registry.add("spring.datasource.password",
+//                        postgres::getPassword);
+//    }
 
     @Autowired
     DataSource dataSource;
