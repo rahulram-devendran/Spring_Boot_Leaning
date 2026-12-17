@@ -1,6 +1,7 @@
 package com.springBoot.employeemanagement.DTO;
 
 import com.opencsv.bean.CsvBindByName;
+import com.opencsv.bean.CsvDate;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Positive;
@@ -16,32 +17,33 @@ import java.time.LocalDate;
 @Setter
 @Builder
 public class EmployeeRequestCSV{
-        @CsvBindByName
+        @CsvBindByName(column = "firstName")
         @NotBlank(message = "First Name Required")
         String firstName;
 
-        @CsvBindByName
+        @CsvBindByName(column = "lastName")
         @NotBlank(message = "Last Name Required")
         String lastName;
 
-        @CsvBindByName
+        @CsvBindByName(column = "email")
         @NotBlank(message = "Email Required")
         @Email(message = "Invalid Email Format")
         String email;
 
-        @CsvBindByName
+        @CsvBindByName(column = "department")
         String department;
 
-        @CsvBindByName
+        @CsvBindByName(column = "designation")
         String designation;
 
-        @CsvBindByName
+        @CsvBindByName(column = "salary")
         @PositiveOrZero(message = "Salary Must be Positive")
         BigDecimal salary;
 
-        @CsvBindByName
+        @CsvBindByName(column = "joiningDate")
+        @CsvDate("yyyy-MM-dd")
         LocalDate joiningDate;
 
-        @CsvBindByName
+        @CsvBindByName(column = "active")
         Boolean active;
 }
