@@ -1,0 +1,11 @@
+services:
+  postgres:
+    image: 'postgres:latest'
+    environment:
+      POSTGRES_DB: employee_management_db
+      POSTGRES_PASSWORD: root
+      POSTGRES_USER: postgres
+      TZ: Asia/Kolkata
+      PGTZ: Asia/Kolkata
+    ports:
+      - '5432:5432'

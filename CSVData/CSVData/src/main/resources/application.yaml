@@ -1,0 +1,10 @@
+spring:
+  application:
+    name: employeeMgmt
+
+  profiles:
+    active: dev
+
+  docker:
+    compose:
+      enabled: false
