@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.*;
 @SpringBootTest
 @Testcontainers
 //@ActiveProfiles("dev")
-public class PostGreContainerTest {
+public class PostGreContainerIT {
 
     @Container
     @ServiceConnection
