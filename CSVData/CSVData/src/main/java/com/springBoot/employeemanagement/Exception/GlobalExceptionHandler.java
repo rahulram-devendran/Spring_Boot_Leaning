@@ -7,7 +7,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.multipart.MultipartException;
 
+import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -49,5 +51,18 @@ public class GlobalExceptionHandler {
         error.put("Message","A record with this email already exists");
 
         return ResponseEntity.status(HttpStatus.CONFLICT).body(error);
+    }
+
+    @ExceptionHandler(MultipartException.class)
+    public ResponseEntity<Map<String,Object>>
+    handleMultipartException(MultipartException ex){
+        Map<String,Object> errorResponse = Map.of(
+                "TimeStamp", LocalDateTime.now(),
+                "Status",HttpStatus.BAD_REQUEST.value(),
+                "Error","Bad Request",
+                "Message",ex.getMessage()
+        );
+
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorResponse);
     }
 }

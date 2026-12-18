@@ -1,8 +1,10 @@
 package com.springBoot.employeemanagement.Controller;
 
 import com.springBoot.employeemanagement.DTO.EmployeeRequest;
+import com.springBoot.employeemanagement.DTO.EmployeeRequestCSV;
 import com.springBoot.employeemanagement.DTO.EmployeeResponse;
 import com.springBoot.employeemanagement.Entity.Employee;
+import com.springBoot.employeemanagement.Service.EmployeeCSVService;
 import com.springBoot.employeemanagement.Service.EmployeeService;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
@@ -10,7 +12,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -19,15 +23,24 @@ import java.util.List;
 @RequestMapping("/api/employee")
 public class EmployeeController {
     private final EmployeeService employeeService;
+    private final EmployeeCSVService employeeCSVService;
 
-    public EmployeeController(EmployeeService employeeService) {
+    public EmployeeController(EmployeeService employeeService, EmployeeCSVService employeeCSVService) {
         this.employeeService = employeeService;
+        this.employeeCSVService = employeeCSVService;
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public EmployeeResponse createEmployee(@Valid @RequestBody EmployeeRequest employeeRequest){
         return employeeService.createEmployee(employeeRequest);
+    }
+
+    @PostMapping("/upload-csv")
+    public ResponseEntity<List<EmployeeRequestCSV>> uploadCSVEmpl(
+            @RequestParam("file") MultipartFile file){
+        List<EmployeeRequestCSV> employeeRequestCSVList = employeeCSVService.convertCSVList(file);
+        return ResponseEntity.status(HttpStatus.FOUND).body(employeeRequestCSVList);
     }
 
     @GetMapping

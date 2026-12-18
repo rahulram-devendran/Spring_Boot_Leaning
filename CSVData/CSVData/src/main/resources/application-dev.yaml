@@ -2,7 +2,7 @@ spring:
 
   docker:
     compose:
-      enabled: true
+      enabled: false
 
   datasource:
     url: jdbc:postgresql://localhost:5432/employee_management_db
